@@ -1,0 +1,14 @@
+[
+ {"file": "assets/sfx/bells.wav", "at": 0.0, "gain_db": -8},
+ {"file": "assets/sfx/thud.wav", "at": 0.58, "gain_db": -4},
+ {"file": "assets/sfx/thud.wav", "at": 2.56, "gain_db": -1},
+ {"file": "assets/sfx/paper.wav", "at": 9.35, "gain_db": -8},
+ {"file": "assets/sfx/chime.wav", "at": 24.25, "gain_db": -10},
+ {"file": "assets/sfx/thud.wav", "at": 27.78, "gain_db": -2},
+ {"file": "assets/sfx/bells.wav", "at": 28.1, "gain_db": -14},
+ {"file": "assets/sfx/pop.wav", "at": 29.85, "gain_db": -5},
+ {"file": "assets/sfx/pop.wav", "at": 30.35, "gain_db": -7},
+ {"file": "assets/sfx/pop.wav", "at": 30.9, "gain_db": -5},
+ {"file": "assets/sfx/pop.wav", "at": 31.35, "gain_db": -8},
+ {"file": "assets/sfx/pop.wav", "at": 31.7, "gain_db": -7}
+]

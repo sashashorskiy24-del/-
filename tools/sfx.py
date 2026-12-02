@@ -8,6 +8,7 @@ blorp       — tiny bubbly 'blurp'
 ding        — soft elevator chime
 slam        — heavy steel prison door slamming shut (boom + metallic ring)
 clank       — cell-door lock clank
+thud, bells, paper, pop, chime — "Alex Meets Santa" (fireplace landing, sleigh bells, scroll, fireworks, gift sparkle)
 """
 import numpy as np, wave, os
 
@@ -81,6 +82,57 @@ def clank():
     return x
 
 
+def thud():
+    """soft heavy body landing in the fireplace + a little soot puff"""
+    dur = 0.9; t = np.arange(int(dur * SR)) / SR
+    rng = np.random.default_rng(21)
+    boom = np.sin(2 * np.pi * np.cumsum(np.interp(t, [0, 0.25], [120, 45])) / SR) * np.exp(-t * 9)
+    dust = lowpass(rng.standard_normal(len(t)), 1400) * np.exp(-t * 7) * 1.6
+    return (boom + 0.4 * dust) * np.minimum(1, t / 0.002)
+
+
+def bells():
+    """sleigh bells: many tiny bright jingles"""
+    dur = 1.8; t = np.arange(int(dur * SR)) / SR
+    rng = np.random.default_rng(9); x = np.zeros_like(t)
+    for _ in range(46):
+        st = rng.uniform(0, dur - 0.3) ** 1.2 / (dur ** 0.2); i0 = int(st * SR); m = int(0.25 * SR)
+        tt = np.arange(m) / SR; f = rng.uniform(2400, 4200)
+        b = (np.sin(2 * np.pi * f * tt) + 0.5 * np.sin(2 * np.pi * f * 1.51 * tt)) * np.exp(-tt * 26) * rng.uniform(0.4, 1)
+        x[i0:i0 + m] += b[:len(x) - i0]
+    return x * np.minimum(1, (dur - t) / 0.4)
+
+
+def paper():
+    """scroll unrolling: crinkly filtered noise bursts"""
+    dur = 0.8; t = np.arange(int(dur * SR)) / SR
+    rng = np.random.default_rng(4)
+    n = rng.standard_normal(len(t)); n = n - lowpass(n, 1800)
+    am = np.abs(np.sin(2 * np.pi * 13 * t)) ** 3 * (0.5 + 0.5 * rng.random(len(t)) ** 4)
+    return n * am * np.minimum(1, t / 0.05) * np.exp(-t * 2.5)
+
+
+def pop():
+    """firework: thump + crackle tail"""
+    dur = 1.6; t = np.arange(int(dur * SR)) / SR
+    rng = np.random.default_rng(13)
+    b = np.sin(2 * np.pi * np.cumsum(np.interp(t, [0, 0.2], [90, 40])) / SR) * np.exp(-t * 10)
+    c = np.zeros_like(t)
+    for _ in range(70):
+        i0 = int(rng.uniform(0.15, 1.4) * SR); m = 120
+        c[i0:i0 + m] += rng.standard_normal(m) * np.exp(-np.arange(m) / 25) * rng.uniform(0.2, 0.8)
+    return b + 0.6 * lowpass(rng.standard_normal(len(t)), 2500) * np.exp(-t * 14) + 0.5 * c
+
+
+def chime():
+    """magic sparkle for the gift box"""
+    dur = 1.4; t = np.arange(int(dur * SR)) / SR; x = np.zeros_like(t)
+    for i, f0 in enumerate([1568, 1976, 2349, 3136]):
+        st = i * 0.07; tt = np.clip(t - st, 0, None)
+        x += (t >= st) * np.sin(2 * np.pi * f0 * tt) * np.exp(-tt * 4)
+    return x
+
+
 if __name__ == '__main__':
     save('slam', slam())
     save('clank', clank())
@@ -88,4 +140,9 @@ if __name__ == '__main__':
     save('growl_small', growl(0.32, [120, 160, 110], seed=7, bubbles=4, rough=1.3))
     save('blorp', growl(0.22, [180, 110, 70], seed=11, bubbles=3, rough=0.5))
     save('ding', ding())
+    save('thud', thud())
+    save('bells', bells())
+    save('paper', paper())
+    save('pop', pop())
+    save('chime', chime())
     print('ok')
