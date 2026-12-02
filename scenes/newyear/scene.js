@@ -1,12 +1,13 @@
 // "Alex Meets Santa" — one ~32 s New Year short.
-// Audio: assets/audio/newyear_voiceover_full.wav (Kokoro TTS, tools/make_newyear_vo.py) + sfx.json.
+// Audio: assets/audio/newyear_voiceover_full.wav (tools/make_newyear_vo.py: Alex — Kokoro TTS, Santa — ElevenLabs) + sfx.json.
+// Ending: Santa stuck in the chimney again, fireworks in the window (no greeting card).
 (function () {
   const { prog, blink, wob, clamp, lerp, f1, E } = A;
   const T = window.TIMING;
 
   // ---------------- who speaks when (scenes/newyear/lines.json) ----------------
   const ALEX_LINES = [[1.5, 2.49], [4.65, 5.25], [7.71, 8.92], [13.68, 14.48], [18.16, 18.94], [21.14, 22.91], [25.21, 26.09]];
-  const SANTA_LINES = [[2.84, 4.3], [5.7, 7.26], [10.02, 13.38], [14.88, 17.86], [19.39, 20.89]];   // "Oh no. Not again." comes from inside the chimney
+  const SANTA_LINES = [[2.84, 4.28], [5.7, 7.06], [10.02, 13.56], [14.88, 17.27], [19.39, 20.63]];   // "Oh no. Not again." comes from inside the chimney
   const inLine = (L, t) => L.some(([a, b]) => t >= a - 0.05 && t <= b + 0.1);
 
   // ---------------- looks ----------------
@@ -455,7 +456,7 @@
   }
 
   const subs = SUBS.makeWordSubs(T);
-  const subsEl = document.getElementById('subs'), nyEl = document.getElementById('ny');
+  const subsEl = document.getElementById('subs');
   const svg = document.getElementById('svg');
   const shadow = (x, w) => `<ellipse cx="${f1(x)}" cy="${FLOOR + 22}" rx="${w}" ry="18" fill="#000" opacity=".3" filter="url(#nSoft)"/>`;
 
@@ -484,9 +485,6 @@
     const fade = prog(t, T.duration - 0.45, T.duration - 0.02, 'in');
     if (fade > 0) o.push(`<rect width="1080" height="1920" fill="#000" opacity="${fade.toFixed(3)}"/>`);
     svg.innerHTML = o.join('');
-    subsEl.innerHTML = t > 29.7 ? '' : subs(t);
-    const ny = prog(t, 29.9, 30.3, 'outBack');
-    nyEl.style.opacity = clamp(ny * 3).toFixed(3);
-    nyEl.style.transform = `scale(${(0.5 + 0.5 * ny).toFixed(3)}) rotate(${(-3 * Math.sin(t * 3)).toFixed(2)}deg)`;
+    subsEl.innerHTML = subs(t);
   };
 })();

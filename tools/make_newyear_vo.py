@@ -1,4 +1,6 @@
-"""Builds the "Alex Meets Santa" voice-over with the local Kokoro TTS (no paid service).
+"""Builds the "Alex Meets Santa" voice-over.
+Alex: local Kokoro TTS (am_puck). Santa: one ElevenLabs take (Higgsfield TTS, voice "Gideon"),
+assets/audio/newyear_santa_elevenlabs.mp3, cut into lines.
 
     pip install kokoro-onnx soundfile
     python3 tools/make_newyear_vo.py <dir with kokoro-v1.0.onnx + voices-v1.0.bin>
@@ -13,31 +15,40 @@ from kokoro_onnx import Kokoro
 
 D = sys.argv[1].rstrip('/') + '/'
 k = Kokoro(D + 'kokoro-v1.0.onnx', D + 'voices-v1.0.bin')
-VOICE = {'alex': ('am_puck', 1.05), 'santa': ('am_santa', 0.92)}
-# (speaker, text, pause before the line in seconds)
+VOICE = {'alex': ('am_puck', 1.05)}
+SANTA_TAKE = 'assets/audio/newyear_santa_elevenlabs.mp3'
+SANTA_CUTS = [(0.0, 1.5), (1.74, 3.15), (3.97, 7.56), (8.08, 10.53), (11.12, 12.43), (13.26, 15.12)]   # line spans in the take
+_take = np.frombuffer(subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', SANTA_TAKE, '-ac', '1', '-ar', '24000', '-f', 'f32le', '-'],
+                                     capture_output=True, check=True).stdout, np.float32)
+_santa = iter(SANTA_CUTS)
+# (speaker, text, start time of the line in the scene)
 LINES = [
     ('alex', 'Uh... are you a thief?', 1.5),
-    ('santa', "I'm Santa Claus!", 0.35),
-    ('alex', 'Prove it.', 0.35),
-    ('santa', 'Ho! Ho! Ho!', 0.45),
-    ('alex', "Okay... that's legit.", 0.45),
-    ('santa', 'Alex. This year, you refused to leave prison.', 1.1),
-    ('alex', 'It was cozy!', 0.3),
-    ('santa', 'You asked a flight attendant to open the window.', 0.4),
-    ('alex', 'It was stuffy!', 0.3),
-    ('santa', 'And the job interview...', 0.45),
-    ('alex', "We don't talk about the job interview.", 0.25),
-    ('alex', 'Wow! Free heating!', 2.3),
-    ('santa', 'Oh no. Not again.', 2.0),
+    ('santa', "I'm Santa Claus!", 2.84),
+    ('alex', 'Prove it.', 4.65),
+    ('santa', 'Ho! Ho! Ho!', 5.7),
+    ('alex', "Okay... that's legit.", 7.71),
+    ('santa', 'Alex. This year, you refused to leave prison.', 10.02),
+    ('alex', 'It was cozy!', 13.68),
+    ('santa', 'You asked a flight attendant to open the window.', 14.88),
+    ('alex', 'It was stuffy!', 18.16),
+    ('santa', 'And the job interview...', 19.39),
+    ('alex', "We don't talk about the job interview.", 21.14),
+    ('alex', 'Wow! Free heating!', 25.21),
+    ('santa', 'Oh no. Not again.', 28.09),
 ]
 TAIL = 2.3
 SR = 24000
 out, tokens, ts, lines = [], [], [], []
 t = 0.0
-for who, text, pause in LINES:
-    v, sp = VOICE[who]
-    a, sr = k.create(text, voice=v, speed=sp, lang='en-us'); assert sr == SR
+for who, text, at in LINES:
+    if who == 'santa':
+        c0, c1 = next(_santa); a = _take[int(c0 * SR):int(c1 * SR)] * 0.8
+    else:
+        v, sp = VOICE[who]
+        a, sr = k.create(text, voice=v, speed=sp, lang='en-us'); assert sr == SR
     a = np.asarray(a, np.float32)
+    pause = at - t; assert pause >= 0, (text, t)
     # trim leading/trailing silence
     hop = SR // 100
     env = np.array([np.sqrt(np.mean(a[i:i + hop] ** 2) + 1e-12) for i in range(0, len(a), hop)])

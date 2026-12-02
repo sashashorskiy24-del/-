@@ -23,7 +23,7 @@
 - `scenes/pizza_02/`, `scenes/pizza_03/` — «Alex Orders a Pizza», сцены 2 и 3 (10.5–19.3 с + 0.9 с; 19.3–41.48 с + 1.6 с)
 - `scenes/interview/` — «Alex at the Job Interview», один ролик ~38 с (озвучка `assets/audio/interview_voiceover_full.mp3` + 3.2 с финала)
 - `scenes/hello/` — 5-секундный ролик: Алекс машет рукой
-- `scenes/newyear/` — «Alex Meets Santa», новогодний ролик ~32 с: уютная комната с ёлкой и камином, Санта застревает в трубе, «список грехов» Алекса, уголь в подарок, салют. Озвучка сделана локальным TTS Kokoro (`tools/make_newyear_vo.py`, голоса `am_puck` и `am_santa`), `sfx.json` — бубенцы, удары, свиток, салют. Санта (`kind: 'santa'`) добавлен в `lib/characters.js`
+- `scenes/newyear/` — «Alex Meets Santa», новогодний ролик ~32 с: уютная комната с ёлкой и камином, Санта застревает в трубе, «список грехов» Алекса, уголь в подарок, салют за окном. Озвучка (`tools/make_newyear_vo.py`): Алекс — локальный TTS Kokoro (`am_puck`), Санта — ElevenLabs через Higgsfield (голос Gideon, `assets/audio/newyear_santa_elevenlabs.mp3`), `sfx.json` — бубенцы, удары, свиток, салют. Санта (`kind: 'santa'`) добавлен в `lib/characters.js`
 - `scenes/scene_01/` — сцена 1: `scene.js` (комната, тайминг, камера, эффекты, субтитры), `index.html`, `audio.wav`, `timing.json` / `timing.js`
 - `assets/` — исходная озвучка, референс персонажа, шрифты
 - `tools/build_timing.py <сцена> <начало> <конец>` — вырезает фрагмент озвучки, считает тайминги слов и огибающую громкости для синхронизации губ
@@ -57,7 +57,7 @@ node tools/render.js pizza_02 --out output/scene_02_pizza.mp4
 python3 tools/build_timing.py pizza_03 19.3 41.48 assets/audio/pizza_voiceover_full.mp3 tools/pizza_voiceover_full_tokens.json 1.6
 node tools/render.js pizza_03 --out output/scene_03_pizza_final.mp4
 pip install kokoro-onnx soundfile && python3 tools/make_newyear_vo.py <папка с kokoro-v1.0.onnx и voices-v1.0.bin>
-python3 tools/build_timing.py newyear 0 32.12 assets/audio/newyear_voiceover_full.wav tools/newyear_voiceover_full_tokens.json
+python3 tools/build_timing.py newyear 0 32.22 assets/audio/newyear_voiceover_full.wav tools/newyear_voiceover_full_tokens.json
 python3 tools/sfx.py && python3 tools/mix_audio.py newyear
 node tools/render.js newyear --out output/alex_meets_santa.mp4
 node tools/render.js scene_01 --stills 6.5,9.7,16.6  # отдельные кадры для проверки
